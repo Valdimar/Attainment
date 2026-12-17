@@ -6,7 +6,7 @@ The addon's main file starts it once:
     require('update_check').start({
         name    = 'Attainment',
         version = _addon.version,
-        url     = 'https://raw.githubusercontent.com/Valdimar/Attainment/main/Attainment/attainment.lua',
+        url     = 'https://raw.githubusercontent.com/Valdimar/Attainment/main/attainment.lua',
         page    = 'github.com/Valdimar/Attainment',
     })
 

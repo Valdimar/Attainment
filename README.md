@@ -100,15 +100,14 @@ Without Nexus loaded, Attainment sends it nothing.
 ## Install
 
 1. **Download:** on the GitHub page, **Code > Download ZIP**, then unzip it.
-2. **Take the `Attainment` folder** out of the zip (it's inside `Attainment-main`): Windower loads an
-   addon by its folder name, so it has to be called `Attainment`.
+2. **Rename the folder** inside the zip from `Attainment-main` to **`Attainment`**: Windower loads an
+   addon by its folder name.
 3. **Put it in** `Windower4/addons/`, so the addon file is at
    `Windower4/addons/Attainment/attainment.lua`.
 4. **Load it** in game: `//lua load attainment`. To load it every time, add `lua load attainment`
    to `Windower4/scripts/init.txt`.
 
-(With git: `git clone https://github.com/Valdimar/Attainment` anywhere, then copy its `Attainment`
-folder into `Windower4/addons/`.)
+(With git: `git clone https://github.com/Valdimar/Attainment` inside `Windower4/addons/`.)
 
 The drawing library, `libs/_attainment.dll`, comes ready-built: nothing to compile. If it's
 missing or blocked, the addon still works, with the original text box instead of a game window, and

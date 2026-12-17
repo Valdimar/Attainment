@@ -43,7 +43,7 @@ _addon.commands = {'att', 'attainment'}
 require('update_check').start({
     name    = 'Attainment',
     version = _addon.version,
-    url     = 'https://raw.githubusercontent.com/Valdimar/Attainment/main/Attainment/attainment.lua',
+    url     = 'https://raw.githubusercontent.com/Valdimar/Attainment/main/attainment.lua',
     page    = 'github.com/Valdimar/Attainment',
 })
 
