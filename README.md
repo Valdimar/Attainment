@@ -1,18 +1,11 @@
 # Attainment
 
-Byrth's PointWatch, renamed Attainment (after the old Attainment plugin PointWatch's text copied) and redrawn with [nui](https://github.com/jintawk/nui) so it sits in a real game
-window: the frame in your chosen window style, the game's fonts, and HP/MP-style gauges for each
-kind of point. Everything PointWatch tracked is still tracked the same way.
+The addon is a clone of Byrth's PointWatch and redrawn with [nui](https://github.com/jintawk/nui) so it
+sits in a real game window: the frame in your chosen window style, the game's fonts, and HP/MP-style
+gauges for each kind of point.
 
 **Author:** Valdimar @ Phoenix, from PointWatch by Byrth  **Version:** 1.26 (test version)
 **Commands:** `//att`, `//attainment`
-
-> Status: test version. It runs in game; newer parts are checked against a mock of Windower and nui
-> before they reach a live client. If the window looks wrong, `//att ui` says what nui is doing;
-> `//att ui text` goes back to the old text box.
->
-> **Update check:** a few seconds after you log in, Attainment checks GitHub and says in chat whether
-> you're up to date or a newer version is out.
 
 ## The window
 
@@ -94,38 +87,6 @@ tighter (less padding, slimmer gauges, 16-pixel lines) so the window is about th
 
 Text is ASCII only (the game font nui uses has nothing else).
 
-## Docking to GearLens
-
-Attainment can stick to an edge of the GearLens panel (GearLens 1.2 or later) and move with it:
-
-- **Drag it against GearLens:** bring an edge of Attainment within a few pixels of an edge of the GearLens panel
-  and it snaps flush and docks. Above or below, it also takes GearLens's width, so the two read as one block.
-- **Or by command:** `//att dock gearlens` (above), or `//att dock gearlens bottom|left|right`, or just
-  `//att dock top|bottom|left|right`.
-- **Once docked**, dragging GearLens drags Attainment with it, and Attainment re-fits when GearLens changes size
-  (cards added, columns, `//gl scale`). Drag Attainment away from GearLens, or `//att dock off`, to undock.
-- `//att lock` keeps it from being pulled off by accident; `//gl lock` locks GearLens.
-- If GearLens is hidden (a cutscene) or unloaded, Attainment stays where it was, and docks again when GearLens is
-  back. Either addon can be loaded or reloaded first; they find each other within a few seconds.
-- **GearLens's hover box stays on top** (1.6, with GearLens 1.3). nui draws each addon in the order it was
-  loaded, not by layer, so Attainment would cover the box; instead GearLens says where the box is and Attainment
-  leaves a hole there. `//att dock popups off` turns this off.
-- **Docked, Attainment is drawn on top of GearLens** (1.11, with GearLens 1.8), so its title isn't covered
-  by GearLens's edge. nui draws addons in the order they joined it, and a joining addon takes the lowest free
-  place. So when Attainment docks to a GearLens that's drawn after it, Attainment leaves nui, GearLens leaves
-  and joins again (taking the lower place), and Attainment joins after it. Both windows blink once, when you
-  dock (and again if GearLens is reloaded into a later place; at most once every 30 seconds).
-  `//att dock ontop off` turns this off.
-- If that can't be done (`ontop off`, or an older GearLens), GearLens leaves a gap in its bottom edge where
-  Attainment's title is instead (1.10, needs GearLens 1.7 or later).
-- `//att dock width off` keeps Attainment's own width; `//att dock snap off` stops dragging from docking it;
-  `//att dock gap <n>` leaves space between the frames (a negative number overlaps them).
-
-How it works: Attainment sends `//gl dock hello att`, and GearLens answers with `//att dock host ...` (its panel's
-edges in screen pixels) whenever the panel changes, plus every 5 seconds. Nothing is sent to GearLens unless
-Attainment is docked or was loaded in the last minute (or you start dragging it), and while docked it only
-calls when GearLens has gone quiet: every 10 seconds for a minute, then once a minute.
-
 ## Nexus
 
 Attainment carries `nexus_client.lua` (1.19), so Nexus (`//nx`) can manage it: Nexus's panel
@@ -134,40 +95,48 @@ draws on top where Attainment overlaps another nui addon (the lower one, so its 
 under the mouse after a moment, so its hover box isn't hidden). Attainment tells Nexus where its window
 and hover box are whenever they change.
 
-While Nexus is ordering the windows, Attainment's own ways of staying readable next to GearLens are off:
-it doesn't leave and rejoin nui to get on top, and it doesn't ask GearLens for a gap for its title. Nexus
-does that job without anything blinking. Without Nexus loaded, those work as before, and Attainment sends
-Nexus nothing.
+Without Nexus loaded, Attainment sends it nothing.
 
 ## Install
 
-1. Copy the `Attainment` folder into `Windower4/addons/`. It's a separate addon from PointWatch:
-   unload PointWatch (`//lua u pointwatch`, and take it out of your `init.txt` / autoload) so the
-   two don't both run.
-2. The DLL comes ready built in `libs/_attainment.dll`. If Attainment is already loaded when you copy
-   the folder over it, unload it first (`//lua unload attainment`): Windows won't let a loaded DLL be
-   replaced. You only need to build it yourself (below) if you change `plugin/`.
-3. In game: `//lua load attainment`.
+1. **Download:** on the GitHub page, **Code > Download ZIP**, then unzip it.
+2. **Take the `Attainment` folder** out of the zip (it's inside `Attainment-main`): Windower loads an
+   addon by its folder name, so it has to be called `Attainment`.
+3. **Put it in** `Windower4/addons/`, so the addon file is at
+   `Windower4/addons/Attainment/attainment.lua`.
+4. **Load it** in game: `//lua load attainment`. To load it every time, add `lua load attainment`
+   to `Windower4/scripts/init.txt`.
 
-The first time it loads, Attainment copies `addons/pointwatch/data/settings.xml` (your text box
-spots and strings, per character) into its own `data/` folder. PointWatch's files aren't changed.
+(With git: `git clone https://github.com/Valdimar/Attainment` anywhere, then copy its `Attainment`
+folder into `Windower4/addons/`.)
 
-**Without the DLL** Attainment still works: it uses the original text box and says so in chat.
+The drawing library, `libs/_attainment.dll`, comes ready-built: nothing to compile. If it's
+missing or blocked, the addon still works, with the original text box instead of a game window, and
+chat says so.
 
-## Building the DLL
+**Updating:** unload the addon (`//lua unload attainment`), copy the new files over the old ones
+(keep your `data/` folder: it holds your settings), and load it again. The game locks a loaded DLL,
+so unload first or the copy fails on `libs/_attainment.dll`.
 
-nui is a C++ library compiled into this addon's own DLL. The source is in `plugin/`:
-`AttainmentModule.cpp` plus `plugin/nui/`, an unchanged copy of nui 1.2.10. You need MinGW-w64 for
-**32-bit** Windows (the game is 32-bit).
+**Moving from PointWatch:** Attainment is a separate addon. Unload PointWatch (`//lua unload
+pointwatch`, and take it out of `init.txt`) so the two don't both run. The first time it loads,
+Attainment copies `addons/pointwatch/data/settings.xml` (your text box spots and strings, per
+character) into its own `data/` folder. PointWatch's files aren't changed.
 
-1. Install MSYS2 from [msys2.org](https://www.msys2.org/), open **MSYS2 MINGW32** and run
-   `pacman -S mingw-w64-i686-gcc`. On Linux or WSL: `sudo apt install g++-mingw-w64-i686`.
-2. Unload the addon if it's loaded (`//lua unload attainment`): the game locks a loaded DLL.
-3. Double-click `plugin/build.bat` (it expects MSYS2 in `C:\msys64`; set `MSYS2_ROOT` otherwise),
-   or in MSYS2 MINGW32 run `sh /c/path/to/Windower4/addons/Attainment/plugin/build.sh`.
+## Building the DLL yourself (optional)
 
-It prints `built libs/_attainment.dll`. Other nui addons (PREMAforge, EmpyForge) can run at the
-same time: they share one hook and one copy of the game's art.
+Not needed to use the addon. The DLL is built from `plugin/`: `AttainmentModule.cpp` plus
+`plugin/nui/`, an unchanged copy of [nui](https://github.com/jintawk/nui) 1.2.10, compiled into
+this addon's own DLL (no installer, nothing shared with other addons). To build it yourself:
+
+1. Install MSYS2 from [msys2.org](https://www.msys2.org/) in its default folder, `C:\msys64`.
+2. Open **MSYS2 MINGW32** from the Start menu and run `pacman -S mingw-w64-i686-gcc` (once).
+3. Unload the addon (`//lua unload attainment`), then double-click `plugin/build.bat`. It ends
+   with `built libs/_attainment.dll` (about 580 KB).
+
+On Linux or WSL: `sudo apt install g++-mingw-w64-i686`, then `sh plugin/build.sh`.
+
+Other nui addons can run at the same time: they share one hook and one copy of the game's art.
 
 ## Commands
 
