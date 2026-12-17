@@ -132,7 +132,7 @@ this addon's own DLL (no installer, nothing shared with other addons). To build 
 1. Install MSYS2 from [msys2.org](https://www.msys2.org/) in its default folder, `C:\msys64`.
 2. Open **MSYS2 MINGW32** from the Start menu and run `pacman -S mingw-w64-i686-gcc` (once).
 3. Unload the addon (`//lua unload attainment`), then double-click `plugin/build.bat`. It ends
-   with `built libs/_attainment.dll` (about 580 KB).
+   with `built libs/_attainment.dll` (about 690 KB).
 
 On Linux or WSL: `sudo apt install g++-mingw-w64-i686`, then `sh plugin/build.sh`.
 
