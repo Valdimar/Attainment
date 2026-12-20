@@ -313,9 +313,9 @@ local function build_strip(LH)
     local title = frame_title()
     local w = STRIP_PAD * 2
     for _, p in ipairs(parts) do w = w + tw(p[1]) end
-    w = w + 6 + BTN_W                                -- room for the + button
+    w = w + 8 + BTN_W                                -- room for the + button
     w = math.max(w, wtw(title) + 47 + 20)            -- the title has to fit on the frame
-    local h = STRIP_TOP + LH + 7
+    local h = STRIP_TOP + math.max(LH, BTN_H + 1) + 11   -- (1.28) taller, so the frame's bottom edge clears the button
     local b = Layer.new()
     local body = Layer.new()
     if hover_key == 'all' then body:rect(6, 4, w - 6, h - 4, 'FFFFFF10') end   -- a little lighter under the mouse
