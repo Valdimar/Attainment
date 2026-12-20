@@ -4,7 +4,7 @@ The addon is a clone of Byrth's PointWatch and redrawn with [nui](https://github
 sits in a real game window: the frame in your chosen window style, the game's fonts, and HP/MP-style
 gauges for each kind of point.
 
-**Author:** Valdimar @ Phoenix, from PointWatch by Byrth  **Version:** 1.26 (test version)
+**Author:** Valdimar @ Phoenix, from PointWatch by Byrth  **Version:** 1.27 (test version)
 **Commands:** `//att`, `//attainment`
 
 ## The window

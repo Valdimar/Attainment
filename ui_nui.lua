@@ -295,6 +295,15 @@ local function strip_parts()
     return parts
 end
 
+-- (1.27) a button like Nexus's and PREMAforge's: a dark square with a light outline; under the mouse the outline
+-- turns bright and the label white
+local BTN_W, BTN_H = 16, 14
+local function draw_button(layer, x, y, label, hot)
+    layer:rect(x, y, x + BTN_W, y + BTN_H, hot and 'FFFFFFFF' or '9AA8C8FF')                 -- outline
+    layer:rect(x + 1, y + 1, x + BTN_W - 1, y + BTN_H - 1, hot and '2A3658F0' or '141C30F0')   -- inside
+    layer:text(x + math.floor((BTN_W - tw(label)) / 2), y - 1, label, hot and WHITE or 'C8DCFFFF')
+end
+
 -- (1.25) the minimized view: a small game window with its frame title (Attainment  WAR99/NIN53), one line of
 -- short labels and coloured numbers, and a + button at the right end
 local STRIP_PAD = 10
@@ -304,7 +313,7 @@ local function build_strip(LH)
     local title = frame_title()
     local w = STRIP_PAD * 2
     for _, p in ipairs(parts) do w = w + tw(p[1]) end
-    w = w + 6 + 13                                   -- room for the + button
+    w = w + 6 + BTN_W                                -- room for the + button
     w = math.max(w, wtw(title) + 47 + 20)            -- the title has to fit on the frame
     local h = STRIP_TOP + LH + 7
     local b = Layer.new()
@@ -317,11 +326,10 @@ local function build_strip(LH)
     end
     -- the + button opens the window (like PREMAforge's and Nexus's small bars); the rest is for dragging and
     -- for the hover box
-    local bx = w - STRIP_PAD - 12
-    local by = STRIP_TOP + 2
-    header.x0, header.y0, header.x1, header.y1 = bx - 1, by - 1, bx + 13, by + 13
-    body:rect(bx, by, bx + 12, by + 12, hover_header and 'FFFFFF50' or 'FFFFFF28')
-    body:text(bx + 6 - math.floor(tw('+') / 2), by - 3, '+', WHITE)
+    local bx = w - STRIP_PAD - BTN_W
+    local by = STRIP_TOP + 1
+    header.x0, header.y0, header.x1, header.y1 = bx - 1, by - 1, bx + BTN_W + 1, by + BTN_H + 1
+    draw_button(body, bx, by, '+', hover_header)
     hit_rows, body_y0 = {}, 0
     b:window(0, 0, w, h, title)
     b:add(body:out())
@@ -513,9 +521,8 @@ local function build()
     local y_top = y
 
     -- (1.24) the - button in the top-left corner, always shown: it minimizes to the strip
-    header.x0, header.y0, header.x1, header.y1 = PX - 5, 2, PX + 11, 16
-    body:rect(PX - 4, 3, PX + 10, 15, hover_header and 'FFFFFF50' or 'FFFFFF28')
-    body:text(PX + 3 - math.floor(tw('-') / 2), 0, '-', WHITE)
+    header.x0, header.y0, header.x1, header.y1 = PX - 5, 1, PX - 4 + BTN_W + 1, 2 + BTN_H + 1
+    draw_button(body, PX - 4, 2, '-', hover_header)
 
     do
         -- the point gauges
