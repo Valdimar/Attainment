@@ -307,13 +307,14 @@ end
 -- (1.25) the minimized view: a small game window with its frame title (Attainment  WAR99/NIN53), one line of
 -- short labels and coloured numbers, and a + button at the right end
 local STRIP_PAD = 10
+local STRIP_BTN_IN = 6       -- (1.29) the + button further in: some window styles have a thick right border that hid it
 local STRIP_TOP = 9          -- the frame's top edge (with the title on it) down to the text
 local function build_strip(LH)
     local parts = strip_parts()
     local title = frame_title()
     local w = STRIP_PAD * 2
     for _, p in ipairs(parts) do w = w + tw(p[1]) end
-    w = w + 8 + BTN_W                                -- room for the + button
+    w = w + 8 + BTN_W + STRIP_BTN_IN                 -- room for the + button (and the frame's right border)
     w = math.max(w, wtw(title) + 47 + 20)            -- the title has to fit on the frame
     local h = STRIP_TOP + math.max(LH, BTN_H + 1) + 11   -- (1.28) taller, so the frame's bottom edge clears the button
     local b = Layer.new()
@@ -326,7 +327,7 @@ local function build_strip(LH)
     end
     -- the + button opens the window (like PREMAforge's and Nexus's small bars); the rest is for dragging and
     -- for the hover box
-    local bx = w - STRIP_PAD - BTN_W
+    local bx = w - STRIP_PAD - STRIP_BTN_IN - BTN_W
     local by = STRIP_TOP + 1
     header.x0, header.y0, header.x1, header.y1 = bx - 1, by - 1, bx + BTN_W + 1, by + BTN_H + 1
     draw_button(body, bx, by, '+', hover_header)
