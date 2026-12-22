@@ -299,9 +299,14 @@ end
 -- turns bright and the label white
 local BTN_W, BTN_H = 16, 14
 local function draw_button(layer, x, y, label, hot)
-    layer:rect(x, y, x + BTN_W, y + BTN_H, hot and 'FFFFFFFF' or '9AA8C8FF')                 -- outline
+    -- (1.30) inside, then the label, then the outline last: the font's dark edge used to paint over the top line
+    local edge = hot and 'FFFFFFFF' or '9AA8C8FF'
     layer:rect(x + 1, y + 1, x + BTN_W - 1, y + BTN_H - 1, hot and '2A3658F0' or '141C30F0')   -- inside
     layer:text(x + math.floor((BTN_W - tw(label)) / 2), y - 1, label, hot and WHITE or 'C8DCFFFF')
+    layer:rect(x, y, x + BTN_W, y + 1, edge)                       -- top
+    layer:rect(x, y + BTN_H - 1, x + BTN_W, y + BTN_H, edge)       -- bottom
+    layer:rect(x, y, x + 1, y + BTN_H, edge)                       -- left
+    layer:rect(x + BTN_W - 1, y, x + BTN_W, y + BTN_H, edge)       -- right
 end
 
 -- (1.25) the minimized view: a small game window with its frame title (Attainment  WAR99/NIN53), one line of
@@ -518,12 +523,15 @@ local function build()
     local body = Layer.new()
     hit_rows = {}
     body_y0 = nil
-    local y = math.max(6, math.min(40, tonumber(S().top) or 16))
+    -- (1.30) everything starts FULL_DROP lower, so the - button sits inside the corner instead of on the frame
+    local FULL_DROP = 10
+    local y = math.max(6, math.min(40, tonumber(S().top) or 16)) + FULL_DROP
     local y_top = y
 
     -- (1.24) the - button in the top-left corner, always shown: it minimizes to the strip
-    header.x0, header.y0, header.x1, header.y1 = PX - 5, 1, PX - 4 + BTN_W + 1, 2 + BTN_H + 1
-    draw_button(body, PX - 4, 2, '-', hover_header)
+    local bx, by = PX - 1, 7
+    header.x0, header.y0, header.x1, header.y1 = bx - 1, by - 1, bx + BTN_W + 1, by + BTN_H + 1
+    draw_button(body, bx, by, '-', hover_header)
 
     do
         -- the point gauges
