@@ -297,16 +297,20 @@ end
 
 -- (1.27) a button like Nexus's and PREMAforge's: a dark square with a light outline; under the mouse the outline
 -- turns bright and the label white
-local BTN_W, BTN_H = 16, 14
+-- (1.32) PREMAforge's button: label width + 14 wide, 17 tall (its 17 px line + 2, less 1 at top and
+-- bottom), the label 7 in from the left, the same colours, and lit the same way under the mouse
+local BTN_H = 17
+local function btn_w(label) return tw(label) + 14 end
 local function draw_button(layer, x, y, label, hot)
-    -- (1.30) inside, then the label, then the outline last: the font's dark edge used to paint over the top line
-    local edge = hot and 'FFFFFFFF' or '9AA8C8FF'
-    layer:rect(x + 1, y + 1, x + BTN_W - 1, y + BTN_H - 1, hot and '2A3658F0' or '141C30F0')   -- inside
-    layer:text(x + math.floor((BTN_W - tw(label)) / 2), y - 1, label, hot and WHITE or 'C8DCFFFF')
-    layer:rect(x, y, x + BTN_W, y + 1, edge)                       -- top
-    layer:rect(x, y + BTN_H - 1, x + BTN_W, y + BTN_H, edge)       -- bottom
-    layer:rect(x, y, x + 1, y + BTN_H, edge)                       -- left
-    layer:rect(x + BTN_W - 1, y, x + BTN_W, y + BTN_H, edge)       -- right
+    local w = btn_w(label)
+    local edge = hot and 'E6EEFFFF' or '8296BED2'
+    layer:rect(x + 1, y + 1, x + w - 1, y + BTN_H - 1, hot and '4A6496F0' or '2D374BC8')   -- inside
+    layer:text(x + 7, y, label, hot and 'FFFFFFFF' or 'B4BCC8FF')
+    -- the outline last, as four lines: the font's dark edge would paint over a top line drawn first
+    layer:rect(x, y, x + w, y + 1, edge)
+    layer:rect(x, y + BTN_H - 1, x + w, y + BTN_H, edge)
+    layer:rect(x, y, x + 1, y + BTN_H, edge)
+    layer:rect(x + w - 1, y, x + w, y + BTN_H, edge)
 end
 
 -- (1.25) the minimized view: a small game window with its frame title (Attainment  WAR99/NIN53), one line of
@@ -319,22 +323,22 @@ local function build_strip(LH)
     local title = frame_title()
     local w = STRIP_PAD * 2
     for _, p in ipairs(parts) do w = w + tw(p[1]) end
-    w = w + 8 + BTN_W + STRIP_BTN_IN                 -- room for the + button (and the frame's right border)
+    w = w + 8 + btn_w('+') + STRIP_BTN_IN                 -- room for the + button (and the frame's right border)
     w = math.max(w, wtw(title) + 47 + 20)            -- the title has to fit on the frame
-    local h = STRIP_TOP + math.max(LH, BTN_H + 1) + 13   -- (1.31) 2 taller again, for the lower button
+    local h = STRIP_TOP + 3 + BTN_H + 11              -- (1.32) PREMAforge's 17-tall button, 11 below it
     local b = Layer.new()
     local body = Layer.new()
     if hover_key == 'all' then body:rect(6, 4, w - 6, h - 4, 'FFFFFF10') end   -- a little lighter under the mouse
     local x = STRIP_PAD
     for _, p in ipairs(parts) do
-        body:text(x, STRIP_TOP, clean(p[1]), p[2])
+        body:text(x, STRIP_TOP + 2, clean(p[1]), p[2])   -- (1.32) 2 lower, level with the taller button
         x = x + tw(p[1])
     end
     -- the + button opens the window (like PREMAforge's and Nexus's small bars); the rest is for dragging and
     -- for the hover box
-    local bx = w - STRIP_PAD - STRIP_BTN_IN - BTN_W
+    local bx = w - STRIP_PAD - STRIP_BTN_IN - btn_w('+')
     local by = STRIP_TOP + 3     -- (1.31) was + 1: the top row of the button (y 10) never showed in game, so it sits lower
-    header.x0, header.y0, header.x1, header.y1 = bx - 1, by - 1, bx + BTN_W + 1, by + BTN_H + 1
+    header.x0, header.y0, header.x1, header.y1 = bx - 1, by - 1, bx + btn_w('+') + 1, by + BTN_H + 1
     draw_button(body, bx, by, '+', hover_header)
     hit_rows, body_y0 = {}, 0
     b:window(0, 0, w, h, title)
@@ -524,13 +528,13 @@ local function build()
     hit_rows = {}
     body_y0 = nil
     -- (1.30) everything starts FULL_DROP lower, so the - button sits inside the corner instead of on the frame
-    local FULL_DROP = 10
+    local FULL_DROP = 13        -- (1.32) 13: PREMAforge's button is taller
     local y = math.max(6, math.min(40, tonumber(S().top) or 16)) + FULL_DROP
     local y_top = y
 
     -- (1.24) the - button in the top-left corner, always shown: it minimizes to the strip
     local bx, by = PX - 1, 7
-    header.x0, header.y0, header.x1, header.y1 = bx - 1, by - 1, bx + BTN_W + 1, by + BTN_H + 1
+    header.x0, header.y0, header.x1, header.y1 = bx - 1, by - 1, bx + btn_w('-') + 1, by + BTN_H + 1
     draw_button(body, bx, by, '-', hover_header)
 
     do
