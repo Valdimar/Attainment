@@ -321,7 +321,7 @@ local function build_strip(LH)
     for _, p in ipairs(parts) do w = w + tw(p[1]) end
     w = w + 8 + BTN_W + STRIP_BTN_IN                 -- room for the + button (and the frame's right border)
     w = math.max(w, wtw(title) + 47 + 20)            -- the title has to fit on the frame
-    local h = STRIP_TOP + math.max(LH, BTN_H + 1) + 11   -- (1.28) taller, so the frame's bottom edge clears the button
+    local h = STRIP_TOP + math.max(LH, BTN_H + 1) + 13   -- (1.31) 2 taller again, for the lower button
     local b = Layer.new()
     local body = Layer.new()
     if hover_key == 'all' then body:rect(6, 4, w - 6, h - 4, 'FFFFFF10') end   -- a little lighter under the mouse
@@ -333,7 +333,7 @@ local function build_strip(LH)
     -- the + button opens the window (like PREMAforge's and Nexus's small bars); the rest is for dragging and
     -- for the hover box
     local bx = w - STRIP_PAD - STRIP_BTN_IN - BTN_W
-    local by = STRIP_TOP + 1
+    local by = STRIP_TOP + 3     -- (1.31) was + 1: the top row of the button (y 10) never showed in game, so it sits lower
     header.x0, header.y0, header.x1, header.y1 = bx - 1, by - 1, bx + BTN_W + 1, by + BTN_H + 1
     draw_button(body, bx, by, '+', hover_header)
     hit_rows, body_y0 = {}, 0

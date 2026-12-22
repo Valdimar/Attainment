@@ -36,7 +36,7 @@ require('chat')
 
 _addon.name = 'Attainment'
 _addon.author = 'Valdimar (from PointWatch by Byrth)'
-_addon.version = '1.30'
+_addon.version = '1.31'
 _addon.commands = {'att', 'attainment'}
 
 -- (1.26) Says in chat when a newer version is on GitHub (once per load; see update_check.lua)
