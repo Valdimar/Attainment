@@ -60,6 +60,11 @@ local LIGHTS = {   -- name, field, cap, colour
 }
 -- (1.12) the order the game lists lights in (/heal): for the collapsed line and its hover box
 local MINI_LIGHTS = {'pearlescent', 'ebon', 'golden', 'silvery', 'azure', 'ruby', 'amber'}
+-- (1.33) what each light does, for the hover box (BG-Wiki's Abyssea Lights page, in 1-3 words)
+local LIGHT_DOES = {
+    pearlescent = 'More chests', ebon = 'Boosts all lights', golden = 'More EXP', silvery = 'More cruor',
+    azure = 'Better blue chests', ruby = 'Better red chests', amber = 'Better gold chests',
+}
 local LIGHT_BY_FIELD = {}
 for _, l in ipairs(LIGHTS) do LIGHT_BY_FIELD[l[2]] = l end
 local DYNA_KIS = {   -- dynamis._KIs key, label, colour
@@ -372,7 +377,7 @@ local function tip_content(key)
             for _, key in ipairs(MINI_LIGHTS) do
                 local l = LIGHT_BY_FIELD[key]
                 local v = tonumber(abyssea[key]) or 0
-                lines[#lines + 1] = {l[1], v .. ' / ' .. l[3], v >= l[3] and CAPPED or l[4]}
+                lines[#lines + 1] = {l[1], v .. ' / ' .. l[3], v >= l[3] and CAPPED or l[4], LIGHT_DOES[key]}
             end
         elseif zone_kind == 'dynamis' and dynamis.seconds_left then
             lines[#lines + 1] = {'Time', hms(dynamis.seconds_left), time_colour(dynamis.seconds_left / 60)}
@@ -382,6 +387,18 @@ local function tip_content(key)
         end
         lines[#lines + 1] = {'Session', dur_str(session), DIM}
         return 'Attainment', lines
+    end
+    if key == 'lights' then                          -- (1.33) the full window's Abyssea section
+        local lines = {}
+        local tt, tc, grace = abyssea_time()
+        if grace then lines[#lines + 1] = {'Visitant', tt .. ' left to get Visitant Status', tc}
+        else lines[#lines + 1] = {'Time', tt:gsub('m$', ' min'), tc} end
+        for _, k in ipairs(MINI_LIGHTS) do
+            local l = LIGHT_BY_FIELD[k]
+            local v = tonumber(abyssea[k]) or 0
+            lines[#lines + 1] = {l[1], v .. ' / ' .. l[3], v >= l[3] and CAPPED or l[4], LIGHT_DOES[k]}
+        end
+        return 'Abyssea lights', lines
     end
     local r = row_info(key)
     local lines = {}
@@ -567,12 +584,15 @@ local function build()
             if side then
                 local zx0, zx1 = R + COL_GAP, w - PX
                 local zy = draw_zone(body, zx0, zx1, y_top, LH, false)
+                if zone_kind == 'abyssea' then hit_rows[#hit_rows + 1] = {y_top - 2, zy, 'lights', R + 1, w} end
                 local yb = math.max(y, zy)
                 local mx = R + math.floor(COL_GAP / 2)
                 body:rect(mx, y_top - 2, mx + 1, yb - GAP, LINE)
                 y = yb
             else
+                local zy0 = y
                 y = draw_zone(body, PX, R, y, LH, true)
+                if zone_kind == 'abyssea' then hit_rows[#hit_rows + 1] = {zy0, y, 'lights'} end
             end
         end
     end
@@ -589,13 +609,21 @@ end
 local function build_tip(key)
     local LH = math.max(17, math.min(24, tonumber(S().spacing) or 16))   -- a pixel between the lines here
     local title, lines = tip_content(key)
-    local labw, valw = 0, 0
+    local labw, valw, notew = 0, 0, 0
     for _, l in ipairs(lines) do
         labw = math.max(labw, tw(l[1]))
-        valw = math.max(valw, tw(l[2]))
+        if l[4] then                                   -- (1.33) a line with a note (a light's effect):
+            valw = math.max(valw, tw(l[2]))            -- its value lines up with the other notes' values
+            notew = math.max(notew, tw(l[4]))
+        end
+    end
+    if notew > 0 then valw = valw + 12 end
+    local widest = valw + notew
+    for _, l in ipairs(lines) do
+        if not l[4] then widest = math.max(widest, tw(l[2])) end
     end
     if labw > 0 then labw = labw + 12 end
-    local w = math.max(PX * 2 + labw + valw, PX * 2 + tw(title) + 24, 160)
+    local w = math.max(PX * 2 + labw + widest, PX * 2 + tw(title) + 24, 160)
     local h = 10 + LH + 6 + #lines * LH + 10
     local b = Layer.new()
     b:window(0, 0, w, h, '', true)
@@ -605,6 +633,7 @@ local function build_tip(key)
     for _, l in ipairs(lines) do
         if l[1] ~= '' then b:text(PX, y, clean(l[1]), DIM) end
         b:text(PX + labw, y, clean(l[2]), l[3] or WHITE)
+        if l[4] then b:text(PX + labw + valw, y, clean(l[4]), DIM) end
         y = y + LH
     end
     return b:out(), w, h
@@ -1100,8 +1129,9 @@ function M.mouse(t, x, y)
             if S().collapsed then
                 if body_y0 and ly >= body_y0 then key = 'all' end
             else
+                local lx = ux - win.x
                 for _, hr in ipairs(hit_rows) do
-                    if ly >= hr[1] and ly < hr[2] then key = hr[3] end
+                    if ly >= hr[1] and ly < hr[2] and (not hr[4] or (lx >= hr[4] and lx < hr[5])) then key = hr[3] end
                 end
             end
         end

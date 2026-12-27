@@ -4,7 +4,7 @@ The addon is a clone of Byrth's PointWatch and redrawn with [nui](https://github
 sits in a real game window: the frame in your chosen window style, the game's fonts, and HP/MP-style
 gauges for each kind of point.
 
-**Author:** Valdimar @ Phoenix, from PointWatch by Byrth  **Version:** 1.32 (test version)
+**Author:** Valdimar @ Phoenix, from PointWatch by Byrth  **Version:** 1.33 (test version)
 **Commands:** `//att`, `//attainment`
 
 ## The window
@@ -58,6 +58,9 @@ gauges for each kind of point.
   rate, how many points are left to the next level / merit / JP / ML, this
   session's total, the number of gains and the average per gain, and your best rate. When the
   window is collapsed, hovering it shows every row in one box. `//att hover off` turns it off.
+  In Abyssea each light in the hover box says what it does (Pearl: more chests, Ebon: boosts all lights,
+  Gold: more EXP, Silver: more cruor, Azure / Ruby / Amber: better blue / red / gold chests), and hovering the
+  full window's Abyssea section shows the same list (1.33).
 - **Minimized** (1.22, framed again in 1.25): a small game window with the same frame and title
   (`Attainment  WAR99/NIN53`) and one line of short labels, each number in its row's gauge colour:
   - elsewhere `Me 12.88  JP 287.7  ML 20` (Merits green, Job Points purple, Master Level orange, blue
