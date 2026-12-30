@@ -4,7 +4,7 @@ The addon is a clone of Byrth's PointWatch and redrawn with [nui](https://github
 sits in a real game window: the frame in your chosen window style, the game's fonts, and HP/MP-style
 gauges for each kind of point.
 
-**Author:** Valdimar @ Phoenix, from PointWatch by Byrth  **Version:** 1.33 (test version)
+**Author:** Valdimar @ Phoenix, from PointWatch by Byrth  **Version:** 1.34
 **Commands:** `//att`, `//attainment`
 
 ## The window
@@ -40,6 +40,11 @@ gauges for each kind of point.
   gives your visitant time, that time left (same colours as Dynamis). All seven lights as gauges against their
   caps (Pearlescent 230, Azure/Ruby/Amber 255, Ebon/Golden/Silvery 200). They start at 0 each
   visit, since the game clears your lights when you leave.
+- **Light targets** (1.34): `//att lights amber 48-64`, `//att lights azure 0`, `//att lights pearl 230` (at
+  least 230), or `//att lights preset` for all three at once (BG-Wiki's Attohwa setup for Empyrean
+  footwear). A light on target turns green, one over its target red, and its gauge gets a tick at each end of
+  the target. The minimized box shows a light over its target in red, and the hover box adds `aim 48-64`.
+  `//att lights clear` removes them.
 - **Two layouts for Dynamis / Abyssea** (1.21): `//att layout stack` (the default) puts that section
   under the rows; `//att layout side` puts it in a column on the right, with a line between the two, so the
   window is wider but no taller than the rows. `//att layout` alone switches. Outside Dynamis and Abyssea
@@ -74,6 +79,11 @@ gauges for each kind of point.
   bars). Hover the rest of it for everything in one box (lights named, out of their caps), and drag
   it like the window (they share one spot: the window opens
   with its top-left corner where the small one is). Docked, it sits against GearLens the same way.
+
+**Reloads keep the session** (1.34): `//lua r attainment` (or an update) used to start everything over.
+Now the session's totals, gains, best rates and the last 10 minutes of gains (so the rates carry on) are saved
+when the addon unloads, and read back if it loads again within 10 minutes on the same character. In the same
+Abyssea or Dynamis zone the lights, time left and granules come back too. `//att reset` still starts over.
 
 **Drag** the window anywhere by holding the left mouse button on it; the spot is saved per
 character. `//att lock` stops it from being dragged (the `-` / `+` buttons still work, and
@@ -148,12 +158,13 @@ Other nui addons can run at the same time: they share one hook and one copy of t
 | `min` | Minimize to the small window, or open it again (same as the `-` / `+` buttons) |
 | `layout [stack\|side]` | Dynamis / Abyssea section under the rows (default), or in a column on the right with a line between; alone: switch |
 | `hover [on\|off]` | The hover box with a row's details (or every row when collapsed) |
+| `lights [<light> <n\|lo-hi\|0\|off>]` | Abyssea light targets: `n` at least n, `0` none, `lo-hi` between, `off` no target. `lights preset` sets 230 Pearl, 48-64 Amber, 0 Azure; `lights clear` removes them all; `lights` alone lists them |
 | `roe [show\|hide]` | Show or hide the Sparks / Accolades line (`roe` alone flips it) |
 | `section <name> [on\|off\|auto]` | Rows: `xp` (default `auto`: below 99 only), `merits`, `jp`, `ml`, `currency` (Sparks/Accolades), `zone` (the Dynamis/Abyssea part). `section` alone lists them |
 | `size <50-200>` | Window size in percent: frame, text and gauges together (default 85) |
-| `width <pixels>` | Window width (default 260; it grows when text needs it) |
-| `spacing <16-24>` | Pixels per line (default 17) |
-| `top <6-40>` | Space between the frame's top edge and the first row (default 18) |
+| `width <pixels>` | Window width (default 220; it grows when text needs it) |
+| `spacing <16-24>` | Pixels per line (default 16) |
+| `top <6-40>` | Space between the frame's top edge and the first row (default 16) |
 | `scale [ui\|one\|<n>]` | `ui` (default) the game's window size, `one` 1:1 screen pixels, or a number like `1.5` |
 | `pos <x> <y>` | Window position in UI units (or drag it); works while locked |
 | `dock gearlens [top\|bottom\|left\|right]` | Stick to that side of GearLens (or drag it against GearLens). `dock` alone says how it's docked |
@@ -174,7 +185,8 @@ as before (see the original values list below).
 ## Settings
 
 `data/settings.xml` gets a `<nui>` block: `ui`, `visible`, `collapsed`, `title`, `size`, `width`, `spacing`, `top`, `crisp`, `hover`, `dock`,
-`scale`, `hide_in_cutscene`, `locked`, `pos`, and `sections`. The old `strings` and `text_box_settings` are
+`scale`, `hide_in_cutscene`, `locked`, `pos`, `sections` and `lights` (the light targets). A reload also
+writes `data/session.lua` (see "Reloads keep the session" above). The old `strings` and `text_box_settings` are
 untouched and still used by the text box.
 
 ## Fixed from PointWatch
@@ -211,6 +223,7 @@ untouched and still used by the text box.
 | `statics.lua` | Defaults (now with the `nui` block), tables, `initialize()` |
 | `message_ids.lua` | Abyssea message ids (unchanged) |
 | `nexus_client.lua` | Nexus's client (an unchanged copy from Nexus 1.0) |
+| `session.lua` | Keeps the session's totals, rates and Abyssea / Dynamis state across a reload (1.34) |
 | `update_check.lua` | Says in chat when a newer version is on GitHub (1.26) |
 | `libs/_attainment.dll` | The nui DLL, built from `plugin/` |
 | `plugin/` | The DLL source and build scripts |

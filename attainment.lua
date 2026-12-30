@@ -36,7 +36,7 @@ require('chat')
 
 _addon.name = 'Attainment'
 _addon.author = 'Valdimar (from PointWatch by Byrth)'
-_addon.version = '1.33'
+_addon.version = '1.34'
 _addon.commands = {'att', 'attainment'}
 
 -- (1.26) Says in chat when a newer version is on GitHub (once per load; see update_check.lua)
@@ -301,6 +301,9 @@ packet_handlers = {
 }
 
 initialize()
+-- (1.34) a reload within 10 minutes keeps this session's totals, rates and Abyssea / Dynamis state
+local session = require('session')
+if session.restore() then att_say('kept this session from before the reload.') end
 
 windower.register_event('incoming chunk',function(id,org,modi,is_injected,is_blocked)
     if is_injected or is_blocked then return end
@@ -352,6 +355,7 @@ local help_lines = {
     '  min - minimize to a small strip, or open it again (same as the - / + buttons)',
     '  roe [show|hide] - the Sparks / Accolades line',
     '  hover [on|off] - details when the mouse is over a row (or the minimized strip)',
+    '  lights [<light> <n|lo-hi|0|off>] | preset | clear - Abyssea light targets (n = at least, 0 = none)',
     '  layout [stack|side] - Dynamis / Abyssea section under the rows, or on the right with a line between',
     '  section <xp|merits|jp|ml|currency|zone> [on|off|auto] - rows in the window',
     '  size <50-200> - window size in percent (default 85; snapped to whole pixels while crisp)',
@@ -494,6 +498,50 @@ windower.register_event('addon command',function(...)
         config.save(settings)
         att_say('hover box '..settings.nui.hover..'.')
         update_box()
+    elseif first_cmd == 'lights' then
+        -- (1.34) //att lights [<light> <n|lo-hi|0|off>] | preset | clear
+        local LIGHT_NAMES = {pearl = 'pearlescent', pearlescent = 'pearlescent', ebon = 'ebon',
+            gold = 'golden', golden = 'golden', silver = 'silvery', silvery = 'silvery',
+            azure = 'azure', blue = 'azure', ruby = 'ruby', red = 'ruby', amber = 'amber'}
+        local ORDER = {'pearlescent', 'ebon', 'golden', 'silvery', 'azure', 'ruby', 'amber'}
+        local t = settings.nui.lights
+        local a, v = commands[1] and commands[1]:lower(), commands[2] and commands[2]:lower()
+        local changed = true
+        if a == 'clear' then
+            for _, k in ipairs(ORDER) do t[k] = '' end
+        elseif a == 'preset' then
+            -- BG-Wiki's Attohwa light setup for Empyrean footwear: capped Pearl, 48-64 Amber, no Azure
+            for _, k in ipairs(ORDER) do t[k] = '' end
+            t.pearlescent, t.amber, t.azure = '230', '48-64', '0'
+        elseif a and LIGHT_NAMES[a] then
+            local k = LIGHT_NAMES[a]
+            if v == nil then
+                changed = false
+                att_say(k..' target: '..(tostring(t[k] or '') ~= '' and tostring(t[k]) or 'none'))
+            elseif v == 'off' or v == 'none' then t[k] = ''
+            elseif v:match('^%d+$') or v:match('^%d+%-%d+$') then
+                local lo, hi = v:match('^(%d+)%-(%d+)$')
+                if lo and tonumber(lo) > tonumber(hi) then v = hi..'-'..lo end
+                t[k] = v
+            else
+                changed = false
+                att_say('lights '..a..' <n|lo-hi|0|off>: n = at least n, 0 = keep at none, lo-hi = between.')
+            end
+        elseif a then
+            changed = false
+            att_say('lights: pearl, ebon, gold, silver, azure, ruby, amber (or preset / clear).')
+        else
+            changed = false
+        end
+        if changed then config.save(settings) end
+        if changed or not a then
+            local list = {}
+            for _, k in ipairs(ORDER) do
+                if tostring(t[k] or '') ~= '' then list[#list + 1] = k..' '..tostring(t[k]) end
+            end
+            att_say('light targets: '..(#list > 0 and table.concat(list, ', ') or 'none (//att lights <light> <n|lo-hi|0|off>, preset, clear)'))
+            update_box()
+        end
     elseif first_cmd == 'roe' then
         local v = commands[1] and commands[1]:lower()
         local on
@@ -602,6 +650,7 @@ windower.register_event('logout',function()
 end)
 
 windower.register_event('unload',function()
+    pcall(session.save)   -- (1.34)
     nexus.unload()   -- (1.19)
     ui.stop()
 end)

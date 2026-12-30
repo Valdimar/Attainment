@@ -60,6 +60,8 @@ default_settings = {
             on_top = 'on',       -- docked: rejoin nui after GearLens so this window is drawn on top (no gap needed)
         },
         rev = 1,                 -- settings layout; bumped by ui_nui.lua's migrations
+        -- (1.34) Abyssea light targets: '' none, 'n' at least n, '0' keep at 0, 'lo-hi' between (//att lights)
+        lights = {pearlescent = '', ebon = '', golden = '', silvery = '', azure = '', ruby = '', amber = ''},
         sections = {
             xp = 'auto',         -- auto: only below level 99
             merits = 'on',

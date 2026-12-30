@@ -65,6 +65,26 @@ local LIGHT_DOES = {
     pearlescent = 'More chests', ebon = 'Boosts all lights', golden = 'More EXP', silvery = 'More cruor',
     azure = 'Better blue chests', ruby = 'Better red chests', amber = 'Better gold chests',
 }
+-- (1.34) light targets from //att lights: lo, hi (hi nil = no upper limit), or nil when none is set
+local function light_target(field)
+    local t = settings.nui.lights
+    local v = t and tostring(t[field] or '') or ''
+    local lo, hi = v:match('^(%d+)%-(%d+)$')
+    if lo then return tonumber(lo), tonumber(hi) end
+    local n = tonumber(v)
+    if not n then return nil end
+    if n == 0 then return 0, 0 end
+    return n, nil
+end
+-- 'ok' (on target), 'over', 'low', or nil with no target; and the target as text
+local function light_state(field, v)
+    local lo, hi = light_target(field)
+    if not lo then return nil end
+    local txt = hi == 0 and 'aim 0' or (hi and ('aim ' .. lo .. '-' .. hi) or ('aim ' .. lo .. '+'))
+    if hi and v > hi then return 'over', txt end
+    if v < lo then return 'low', txt end
+    return 'ok', txt
+end
 local LIGHT_BY_FIELD = {}
 for _, l in ipairs(LIGHTS) do LIGHT_BY_FIELD[l[2]] = l end
 local DYNA_KIS = {   -- dynamis._KIs key, label, colour
@@ -279,7 +299,8 @@ local function strip_parts()
         for _, key in ipairs(MINI_LIGHTS) do
             local l = LIGHT_BY_FIELD[key]
             local v = tonumber(abyssea[key]) or 0
-            parts[#parts + 1] = {' ' .. v, v >= l[3] and CAPPED or l[4]}
+            local st = light_state(key, v)
+            parts[#parts + 1] = {' ' .. v, st == 'over' and RED or (v >= l[3] and CAPPED or l[4])}
         end
         return parts
     end
@@ -377,7 +398,9 @@ local function tip_content(key)
             for _, key in ipairs(MINI_LIGHTS) do
                 local l = LIGHT_BY_FIELD[key]
                 local v = tonumber(abyssea[key]) or 0
-                lines[#lines + 1] = {l[1], v .. ' / ' .. l[3], v >= l[3] and CAPPED or l[4], LIGHT_DOES[key]}
+                local st, aim = light_state(key, v)
+            lines[#lines + 1] = {l[1], v .. ' / ' .. l[3] .. (aim and ('  ' .. aim) or ''),
+                st == 'over' and RED or (st == 'ok' and GREEN) or (v >= l[3] and CAPPED or l[4]), LIGHT_DOES[key]}
             end
         elseif zone_kind == 'dynamis' and dynamis.seconds_left then
             lines[#lines + 1] = {'Time', hms(dynamis.seconds_left), time_colour(dynamis.seconds_left / 60)}
@@ -396,7 +419,9 @@ local function tip_content(key)
         for _, k in ipairs(MINI_LIGHTS) do
             local l = LIGHT_BY_FIELD[k]
             local v = tonumber(abyssea[k]) or 0
-            lines[#lines + 1] = {l[1], v .. ' / ' .. l[3], v >= l[3] and CAPPED or l[4], LIGHT_DOES[k]}
+            local st, aim = light_state(k, v)
+            lines[#lines + 1] = {l[1], v .. ' / ' .. l[3] .. (aim and ('  ' .. aim) or ''),
+                st == 'over' and RED or (st == 'ok' and GREEN) or (v >= l[3] and CAPPED or l[4]), LIGHT_DOES[k]}
         end
         return 'Abyssea lights', lines
     end
@@ -488,8 +513,18 @@ local function draw_zone(body, x0, x1, y, LH, line)
             local v = tonumber(abyssea[l[2]]) or 0
             body:text(x, y, l[1], DIM)
             local vs = tostring(v)
-            body:text(x + colw - tw(vs), y, vs, v >= l[3] and CAPPED or WHITE)
+            local st = light_state(l[2], v)
+            local vc = st == 'over' and RED or (st == 'ok' and GREEN) or (v >= l[3] and CAPPED or WHITE)
+            body:text(x + colw - tw(vs), y, vs, vc)
             body:gauge(x, y + LH, colw, GAUGE_H, clamp01(v / l[3]), l[4])
+            -- (1.34) a tick on the gauge at each end of the target
+            local lo, hi = light_target(l[2])
+            for _, m in ipairs({lo or -1, hi or -1}) do
+                if m > 0 and m < l[3] then
+                    local tx = x + math.floor(colw * m / l[3] + 0.5)
+                    body:rect(tx, y + LH - 1, tx + 1, y + LH + GAUGE_H + 1, st == 'over' and RED or WHITE)
+                end
+            end
             if col == 1 or i == #LIGHTS then y = y + LH + GAUGE_H + 3 end
         end
     end
