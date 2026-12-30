@@ -4,7 +4,7 @@ The addon is a clone of Byrth's PointWatch and redrawn with [nui](https://github
 sits in a real game window: the frame in your chosen window style, the game's fonts, and HP/MP-style
 gauges for each kind of point.
 
-**Author:** Valdimar @ Phoenix, from PointWatch by Byrth  **Version:** 1.34
+**Author:** Valdimar @ Phoenix, from PointWatch by Byrth  **Version:** 1.35
 **Commands:** `//att`, `//attainment`
 
 ## The window
@@ -88,7 +88,8 @@ Abyssea or Dynamis zone the lights, time left and granules come back too. `//att
 **Drag** the window anywhere by holding the left mouse button on it; the spot is saved per
 character. `//att lock` stops it from being dragged (the `-` / `+` buttons still work, and
 clicks on the window still don't reach the game); `//att unlock` frees it again. The first time, it opens where your old text box was. Clicks on the window don't reach
-the game. It hides while zoning and during cutscenes, and follows the game's UI scale (twice as big
+the game. It hides while zoning and during cutscenes, and (1.35) while docked to GearLens when GearLens is hidden
+(`//gl hide`, its zoning or cutscene hide), coming back with it, and follows the game's UI scale (twice as big
 on a 4K screen with a 1920 UI), times `size` percent (85% by default).
 
 **Sharp text (1.15):** the game's body font is a pixel bitmap drawn without smoothing, so it's only

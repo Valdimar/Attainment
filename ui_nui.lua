@@ -707,6 +707,10 @@ end
 ---------------------------------------------------------------------------------------------------
 function M.shown()
     if not M.active or user_hidden or zoning or cutscene or not S().visible then return false end
+    -- (1.35) docked to a host (GearLens) that says it's hidden (//gl hide, zoning, a cutscene...): hide with it.
+    -- Only while its messages are fresh (20 s; we say hello again after 12 s of silence), so a host that went away
+    -- without saying bye can't hide us for good.
+    if host and host.name == S().dock.to and not host.shown and host.w > 0 and os.clock() - host.seen < 20 then return false end
     local info = windower.ffxi.get_info()
     return info.logged_in and windower.ffxi.get_player() ~= nil
 end
